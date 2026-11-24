@@ -52,15 +52,35 @@ Interactive code snippets mastering modern Pydantic v2:
 
 ```text
 FastApi/
-├── app.py              # ML Prediction API (Placement Predictor)
-├── main.py             # Healthcare & Patient Management CRUD API
-├── colleges.py         # College Tier resolution engine
-├── train_model.py      # ML data generator & model training pipeline
-├── model.pkl           # Pre-trained Random Forest model
-├── patients.json       # Patient record database
-├── requirements.txt    # Project dependencies
-├── .gitignore          # Git exclusion rules
-└── pydantic/           # Dedicated Pydantic v2 practice labs
+├── app.py                      # Production ML API with lifespan, middleware & external service
+├── main.py                     # Healthcare Patient CRUD API with response_models
+├── colleges.py                 # College Tier resolution engine
+├── train_model.py              # ML data generator & model training pipeline
+├── model.pkl                   # Pre-trained Random Forest model
+├── patients.json               # Patient record database
+├── requirements.txt            # Project dependencies (FastAPI, httpx, pytest, etc.)
+│
+├── core/                       # Core infrastructure & configuration
+│   ├── config.py               # Application settings & environment config
+│   ├── middleware.py           # CORS & X-Process-Time execution middleware
+│   └── exceptions.py           # Domain exceptions & global exception handlers
+│
+├── dependencies/               # FastAPI Dependency Injection (Depends)
+│   └── deps.py                 # Injectable providers (settings, HTTP client, model, token)
+│
+├── schemas/                    # Pydantic v2 data models
+│   ├── common.py               # Health, status, and error response models
+│   └── placement.py            # Prediction request/response & portfolio schemas
+│
+├── services/                   # External services & integrations
+│   └── external_service.py     # Non-blocking async client (httpx.AsyncClient)
+│
+├── tests/                      # Automated test suite
+│   ├── conftest.py             # Pytest fixtures & mock external service
+│   ├── test_app.py             # Prediction, external service & error handling tests
+│   └── test_patients.py        # Patient CRUD endpoint tests
+│
+└── pydantic/                   # Dedicated Pydantic v2 practice labs
     ├── intro.py
     ├── fieldeval.py
     ├── cumputedField.py
