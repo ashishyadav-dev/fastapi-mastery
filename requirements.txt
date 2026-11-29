@@ -9,5 +9,7 @@ pytest
 langgraph
 langchain
 langchain-core
-pytest
+langchain-google-genai
 python-dotenv
+pypdf
+python-multipart
