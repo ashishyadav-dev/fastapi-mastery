@@ -1,4 +1,4 @@
-from typing import Annotated, Optional
+from typing import Annotated, AsyncGenerator, Optional
 import httpx
 from fastapi import Depends, Header, Request, status, HTTPException
 from core.config import settings, Settings
@@ -8,7 +8,7 @@ def get_settings() -> Settings:
     """Dependency provider for application settings."""
     return settings
 
-async def get_http_client() -> httpx.AsyncClient:
+async def get_http_client() -> AsyncGenerator[httpx.AsyncClient, None]:
     """Dependency provider for shared non-blocking httpx AsyncClient."""
     async with httpx.AsyncClient(timeout=settings.external_service_timeout) as client:
         yield client

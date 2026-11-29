@@ -6,3 +6,8 @@ pandas
 numpy
 httpx
 pytest
+langgraph
+langchain
+langchain-core
+pytest
+python-dotenv
