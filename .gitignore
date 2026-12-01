@@ -27,3 +27,6 @@ dist/
 
 # Personal resume PDF
 ATS with ai/ASHISH KUMAR.pdf
+
+# Local SQLite databases
+*.db
