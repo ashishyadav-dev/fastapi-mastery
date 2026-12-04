@@ -1,8 +1,10 @@
+import os
 from datetime import datetime, timezone
 from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, String, Text, create_engine
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 
-SQLALCHEMY_DATABASE_URL = "sqlite:///./supportflow.db"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+SQLALCHEMY_DATABASE_URL = f"sqlite:///{os.path.join(BASE_DIR, 'supportflow.db')}"
 
 engine = create_engine(
     SQLALCHEMY_DATABASE_URL,

@@ -6,14 +6,44 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from typing import List,Optional
 from agent import run_triage_agent
-from database import Order, Ticket, User, get_db, init_db
+from database import Order, SessionLocal, Ticket, User, get_db, init_db
 from schema import OrderResponse, TicketCreate, TicketResponse, TicketPriority, TicketStatus, TicketUpdate, StatsResponse
 from security import verify_admin
 from enum import Enum
 
+
+def _seed_if_empty(db: Session) -> dict | None:
+    if db.query(User).first():
+        return None
+
+    u1 = User(name="Ashish Kumar", email="ashish@example.com")
+    u2 = User(name="Rahul Sharma", email="rahul@example.com")
+    db.add_all([u1, u2])
+    db.flush()
+
+    orders = [
+        Order(user_id=u1.id, item_name="Mechanical Keyboard", amount=499.0, payment_status="failed_debited", delivery_status="cancelled"),
+        Order(user_id=u1.id, item_name="Sony Headphones", amount=2999.0, payment_status="paid", delivery_status="shipped"),
+        Order(user_id=u2.id, item_name="USB-C Cable", amount=299.0, payment_status="paid", delivery_status="processing"),
+    ]
+    db.add_all(orders)
+    db.commit()
+
+    return {
+        "message": "Seeded 2 users and 3 orders successfully!",
+        "users": [{"id": u1.id, "name": u1.name}, {"id": u2.id, "name": u2.name}],
+        "orders": [{"id": o.id, "item": o.item_name, "amount": o.amount, "payment": o.payment_status} for o in orders],
+    }
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    db = SessionLocal()
+    try:
+        _seed_if_empty(db)
+    finally:
+        db.close()
     yield
 
 
@@ -44,27 +74,10 @@ def home():
 
 @app.post("/demo/seed", status_code=status.HTTP_201_CREATED)
 def seed_demo_data(db: Session = Depends(get_db)):
-    if db.query(User).first():
+    seeded = _seed_if_empty(db)
+    if seeded is None:
         return {"message": "Demo data already exists!"}
-
-    u1 = User(name="Ashish Kumar", email="ashish@example.com")
-    u2 = User(name="Rahul Sharma", email="rahul@example.com")
-    db.add_all([u1, u2])
-    db.flush()
-
-    orders = [
-        Order(user_id=u1.id, item_name="Mechanical Keyboard", amount=499.0, payment_status="failed_debited", delivery_status="cancelled"),
-        Order(user_id=u1.id, item_name="Sony Headphones", amount=2999.0, payment_status="paid", delivery_status="shipped"),
-        Order(user_id=u2.id, item_name="USB-C Cable", amount=299.0, payment_status="paid", delivery_status="processing"),
-    ]
-    db.add_all(orders)
-    db.commit()
-
-    return {
-        "message": "Seeded 2 users and 3 orders successfully!",
-        "users": [{"id": u1.id, "name": u1.name}, {"id": u2.id, "name": u2.name}],
-        "orders": [{"id": o.id, "item": o.item_name, "amount": o.amount, "payment": o.payment_status} for o in orders],
-    }
+    return seeded
 
 
 @app.post("/tickets", response_model=TicketResponse, status_code=status.HTTP_201_CREATED)
