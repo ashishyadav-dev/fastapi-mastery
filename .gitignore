@@ -30,3 +30,9 @@ ATS with ai/ASHISH KUMAR.pdf
 
 # Local SQLite databases
 *.db
+
+# Standalone extracted project repos
+ATS with ai/
+SupportFlow_AI/
+Trip_advisory/
+REST-service/
